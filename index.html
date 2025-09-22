@@ -1,30 +1,114 @@
-from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analyzer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
 
-def analyze_sentiment():
-    """
-    Analyzes the sentiment of a sentence provided by the user.
-    """
-    analyzer = SentimentIntensityAnalyzer()
-
-    # Get the sentence from the user
-    sentence = input("Enter a sentence to analyze: ")
-
-    # Analyze the sentiment
-    sentiment = analyzer.polarity_scores(sentence)
-
-    # Print the results
-    print("\n--- Sentiment Analysis Results ---")
-    print(f"Your sentence was: '{sentence}'")
-    
-    # Check the sentiment score and give a simple result
-    if sentiment['compound'] >= 0.05:
-        print("This is a positive sentence!")
-    elif sentiment['compound'] <= -0.05:
-        print("This is a negative sentence.")
-    else:
-        print("This is a neutral sentence.")
+    <!-- Main Container -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-2xl w-full text-center">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Sentiment Analyzer</h1>
+        <p class="text-gray-500 mb-8">Enter a sentence below to see if it's happy, sad, or neutral.</p>
         
-    print("----------------------------------")
+        <!-- Input and Button Container -->
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
+            <input type="text" id="sentenceInput" placeholder="Type a sentence here..." 
+                   class="flex-grow p-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors duration-200 text-gray-700">
+            <button id="analyzeButton" 
+                    class="bg-indigo-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:bg-indigo-700 transition-colors duration-200 transform hover:scale-105 active:scale-95">
+                Analyze
+            </button>
+        </div>
 
-# Run the analyzer
-analyze_sentiment()
+        <!-- Result Display -->
+        <div id="resultContainer" class="mt-8 p-6 bg-gray-200 rounded-xl border border-gray-300">
+            <p id="resultText" class="text-xl text-gray-700 font-medium">Results will appear here.</p>
+        </div>
+
+        <!-- Helper Text -->
+        <p class="text-sm text-gray-400 mt-6">
+            This tool uses a sentiment analysis algorithm to determine the emotional tone of your text.
+        </p>
+    </div>
+
+    <!-- JavaScript for Logic -->
+    <script>
+        // The VADER sentiment analysis model is a Python library.
+        // To use it in a web browser, we need a JavaScript equivalent.
+        // This is a simplified version of the core logic.
+        const SENTIMENT_LEXICON = {
+            'love': 2.9, 'happy': 2.6, 'fun': 2.2, 'awesome': 3.1, 'great': 3.0,
+            'good': 1.9, 'nice': 1.8, 'wonderful': 2.8, 'amazing': 2.9, 'excellent': 3.1,
+            'sad': -2.5, 'bad': -2.5, 'terrible': -3.0, 'horrible': -2.9, 'awful': -2.8,
+            'hate': -2.9, 'angry': -2.4, 'dislike': -1.9, 'painful': -2.1, 'ugly': -1.9
+        };
+
+        const analyzeButton = document.getElementById('analyzeButton');
+        const sentenceInput = document.getElementById('sentenceInput');
+        const resultText = document.getElementById('resultText');
+
+        // Function to analyze sentiment based on the simple lexicon
+        function analyzeSentiment() {
+            const sentence = sentenceInput.value.toLowerCase().trim();
+            if (sentence === "") {
+                resultText.textContent = "Please enter a sentence to analyze.";
+                return;
+            }
+
+            let sentimentScore = 0;
+            const words = sentence.split(/\s+/); // Split sentence into words
+
+            // Loop through each word and add its score
+            words.forEach(word => {
+                if (SENTIMENT_LEXICON[word]) {
+                    sentimentScore += SENTIMENT_LEXICON[word];
+                }
+            });
+
+            // Determine the final result
+            if (sentimentScore > 0.5) {
+                resultText.textContent = \`This is a positive sentence! 😊 (Score: \${sentimentScore.toFixed(2)})\`;
+                resultText.className = 'text-xl text-green-700 font-semibold';
+            } else if (sentimentScore < -0.5) {
+                resultText.textContent = \`This is a negative sentence. 😟 (Score: \${sentimentScore.toFixed(2)})\`;
+                resultText.className = 'text-xl text-red-700 font-semibold';
+            } else {
+                resultText.textContent = \`This is a neutral sentence. 😐 (Score: \${sentimentScore.toFixed(2)})\`;
+                resultText.className = 'text-xl text-gray-700 font-medium';
+            }
+        }
+
+        // Add event listeners for button click and 'Enter' key press
+        analyzeButton.addEventListener('click', analyzeSentiment);
+        sentenceInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                analyzeSentiment();
+            }
+        });
+    </script>
+
+</body>
+</html>
+`;
+
+// Create a Blob object from the HTML string
+const blob = new Blob([htmlContent], { type: 'text/html' });
+
+// Create a link element
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = 'index.html';
+
+// Append the link to the body and click it to trigger the download
+document.body.appendChild(link);
+link.click();
+document.body.removeChild(link);
