@@ -1,0 +1,30 @@
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+def analyze_sentiment():
+    """
+    Analyzes the sentiment of a sentence provided by the user.
+    """
+    analyzer = SentimentIntensityAnalyzer()
+
+    # Get the sentence from the user
+    sentence = input("Enter a sentence to analyze: ")
+
+    # Analyze the sentiment
+    sentiment = analyzer.polarity_scores(sentence)
+
+    # Print the results
+    print("\n--- Sentiment Analysis Results ---")
+    print(f"Your sentence was: '{sentence}'")
+    
+    # Check the sentiment score and give a simple result
+    if sentiment['compound'] >= 0.05:
+        print("This is a positive sentence!")
+    elif sentiment['compound'] <= -0.05:
+        print("This is a negative sentence.")
+    else:
+        print("This is a neutral sentence.")
+        
+    print("----------------------------------")
+
+# Run the analyzer
+analyze_sentiment()
